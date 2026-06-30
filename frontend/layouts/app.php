@@ -7,10 +7,16 @@ declare(strict_types=1);
  * 
  * File ini bertindak sebagai template pembuka (Header dan Navigation Bar)
  * dengan tema warna ungu-putih, tipografi Poppins, dan icon Bootstrap.
+ * 
+ * Navbar otomatis menampilkan tombol Login/Logout sesuai status session.
  */
 
 // Proteksi akses langsung
 defined('SECURE_ACCESS') or die('Akses langsung tidak diizinkan.');
+
+// Ambil flash messages (jika ada)
+$flash_success = get_flash('success');
+$flash_error   = get_flash('error');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -118,6 +124,42 @@ defined('SECURE_ACCESS') or die('Akses langsung tidak diizinkan.');
             color: #ffffff;
             box-shadow: 0 4px 12px rgba(111, 66, 193, 0.15);
         }
+
+        .btn-outline-white {
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .btn-outline-white:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+
+        /* User avatar di navbar */
+        .navbar-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+        }
+
+        /* Alert flash */
+        .alert {
+            border-radius: 10px;
+        }
         
         /* Footer Wrapper */
         footer {
@@ -131,7 +173,7 @@ defined('SECURE_ACCESS') or die('Akses langsung tidak diizinkan.');
     <nav class="navbar navbar-expand-lg navbar-dark bg-purple py-3 sticky-top">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="<?= Router::url('/'); ?>">
-                <i class="bi bi-layers-half me-2"></i> NIZALIST
+                <i class="bi bi-layers-half me-2"></i> <?= esc(APP_NAME); ?>
             </a>
             
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,31 +181,86 @@ defined('SECURE_ACCESS') or die('Akses langsung tidak diizinkan.');
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto gap-1">
+                <ul class="navbar-nav ms-auto gap-1 align-items-lg-center">
                     <li class="nav-item">
-                        <a class="nav-link <?= ($routePath === '/' || $routePath === '') ? 'active' : ''; ?>" href="<?= Router::url('/'); ?>">
+                        <a class="nav-link <?= (($routePath ?? '') === '/' || ($routePath ?? '') === '') ? 'active' : ''; ?>" href="<?= Router::url('/'); ?>">
                             <i class="bi bi-house-door me-1"></i> Beranda
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= ($routePath === 'dashboard') ? 'active' : ''; ?>" href="<?= Router::url('dashboard'); ?>">
-                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= ($routePath === 'profile') ? 'active' : ''; ?>" href="<?= Router::url('profile'); ?>">
-                            <i class="bi bi-person-circle me-1"></i> Profil
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= ($routePath === 'about') ? 'active' : ''; ?>" href="<?= Router::url('about'); ?>">
-                            <i class="bi bi-info-circle me-1"></i> Tentang
-                        </a>
-                    </li>
+
+                    <?php if (is_logged_in()): ?>
+                        <!-- Menu untuk User yang Sudah Login -->
+                        <li class="nav-item">
+                            <a class="nav-link <?= (($routePath ?? '') === 'dashboard') ? 'active' : ''; ?>" href="<?= Router::url('dashboard'); ?>">
+                                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= (($routePath ?? '') === 'profile') ? 'active' : ''; ?>" href="<?= Router::url('profile'); ?>">
+                                <i class="bi bi-person-circle me-1"></i> Profil
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= (($routePath ?? '') === 'about') ? 'active' : ''; ?>" href="<?= Router::url('about'); ?>">
+                                <i class="bi bi-info-circle me-1"></i> Tentang
+                            </a>
+                        </li>
+
+                        <?php if (auth_user('role') === 'admin'): ?>
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= Router::url('admin'); ?>">
+                                    <i class="bi bi-gear me-1"></i> Admin
+                                </a>
+                            </li>
+                        <?php endif; ?>
+
+                        <!-- User Info & Logout -->
+                        <li class="nav-item ms-lg-2">
+                            <span class="navbar-user-avatar">
+                                <?= esc(mb_substr(auth_user('full_name', auth_user('username', 'U')), 0, 1)); ?>
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <a href="<?= Router::url('logout'); ?>" class="btn btn-outline-white">
+                                <i class="bi bi-box-arrow-right me-1"></i> Logout
+                            </a>
+                        </li>
+                    <?php else: ?>
+                        <!-- Menu untuk Guest (Belum Login) -->
+                        <li class="nav-item">
+                            <a class="nav-link <?= (($routePath ?? '') === 'about') ? 'active' : ''; ?>" href="<?= Router::url('about'); ?>">
+                                <i class="bi bi-info-circle me-1"></i> Tentang
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a href="<?= Router::url('login'); ?>" class="btn btn-outline-white">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                            </a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>
     </nav>
+
+    <!-- Flash Messages (Global) -->
+    <?php if ($flash_success): ?>
+        <div class="container mt-3">
+            <div class="alert alert-success d-flex align-items-center" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span><?= esc($flash_success); ?></span>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($flash_error): ?>
+        <div class="container mt-3">
+            <div class="alert alert-danger d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span><?= esc($flash_error); ?></span>
+            </div>
+        </div>
+    <?php endif; ?>
 
     <!-- Konten Utama Aplikasi -->
     <main class="py-5">

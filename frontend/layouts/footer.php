@@ -17,7 +17,7 @@ defined('SECURE_ACCESS') or die('Akses langsung tidak diizinkan.');
     <footer class="bg-white border-top py-4">
         <div class="container text-center">
             <p class="mb-1 text-dark fw-semibold">
-                <i class="bi bi-layers-half text-purple me-1"></i> NIZALIST &copy; <?= date('Y'); ?>
+                <i class="bi bi-layers-half text-purple me-1"></i> <?= esc(APP_NAME); ?> &copy; <?= date('Y'); ?>
             </p>
             <p class="mb-0 text-muted small">
                 Dikembangkan dengan PHP Native 8.3 & Bootstrap 5

@@ -7,6 +7,7 @@ declare(strict_types=1);
  * 
  * Halaman utama aplikasi yang menampilkan status konfigurasi koneksi database
  * dan navigasi uji coba rute menggunakan tombol modern.
+ * Menampilkan tombol Login atau Dashboard tergantung status session.
  */
 
 // Proteksi akses langsung
@@ -27,10 +28,32 @@ include 'frontend/layouts/app.php';
                 <span class="badge bg-purple bg-opacity-10 text-purple px-3 py-2 rounded-pill mb-3 fw-bold">
                     <i class="bi bi-patch-check-fill me-1"></i> PHP Native 8.3 Project
                 </span>
-                <h1 class="display-5 fw-bold text-dark mb-3">Selamat Datang di <span class="text-purple">Nizalist</span></h1>
+                <h1 class="display-5 fw-bold text-dark mb-3">Selamat Datang di <span class="text-purple"><?= esc(APP_NAME); ?></span></h1>
                 <p class="lead text-muted">
-                    Sistem dasar PHP Native modern dengan arsitektur Front Controller, routing tanpa ekstensi, dan standar keamanan tinggi.
+                    Sistem dasar PHP Native modern dengan arsitektur Front Controller, routing tanpa ekstensi, standar keamanan tinggi, dan sistem autentikasi lengkap.
                 </p>
+
+                <?php if (is_logged_in()): ?>
+                    <div class="mt-4">
+                        <a href="<?= Router::url('dashboard'); ?>" class="btn btn-purple btn-lg me-2">
+                            <i class="bi bi-speedometer2 me-2"></i> Buka Dashboard
+                        </a>
+                        <?php if (auth_user('role') === 'admin'): ?>
+                            <a href="<?= Router::url('admin'); ?>" class="btn btn-outline-purple btn-lg">
+                                <i class="bi bi-gear me-2"></i> Admin Panel
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="mt-4">
+                        <a href="<?= Router::url('login'); ?>" class="btn btn-purple btn-lg me-2">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Login
+                        </a>
+                        <a href="<?= Router::url('about'); ?>" class="btn btn-outline-purple btn-lg">
+                            <i class="bi bi-info-circle me-2"></i> Tentang
+                        </a>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <!-- Database Configuration Status (Modern Card) -->
@@ -66,53 +89,41 @@ include 'frontend/layouts/app.php';
                 </div>
             </div>
 
-            <!-- Routing Test Section (Dummy Buttons) -->
+            <!-- Feature Cards Section -->
             <div class="card card-modern p-4">
                 <div class="card-body">
                     <h5 class="fw-bold mb-3 text-dark">
-                        <i class="bi bi-bezier2 text-purple me-2"></i> Uji Coba Routing (Laravel-Style)
+                        <i class="bi bi-stars text-purple me-2"></i> Fitur Aplikasi
                     </h5>
-                    <p class="text-muted mb-4">
-                        Tombol di bawah ini memanggil rute tanpa ekstensi berkas (.php) yang diterjemahkan melalui file <code>routes.php</code> dan diredireksi oleh <code>.htaccess</code>.
-                    </p>
                     
                     <div class="row g-3">
                         <div class="col-sm-4">
-                            <div class="border rounded p-3 text-center bg-light h-100 d-flex flex-column justify-content-between">
-                                <div>
-                                    <i class="bi bi-speedometer2 text-purple fs-2 mb-2"></i>
-                                    <h6 class="fw-semibold">Dashboard</h6>
-                                    <p class="text-muted small">Rute: <code>/dashboard</code></p>
-                                </div>
-                                <a href="<?= Router::url('dashboard'); ?>" class="btn btn-purple btn-sm w-100">
-                                    Buka Halaman <i class="bi bi-arrow-right-short ms-1"></i>
-                                </a>
+                            <div class="border rounded p-3 text-center bg-light h-100">
+                                <i class="bi bi-shield-lock text-purple fs-2 mb-2"></i>
+                                <h6 class="fw-semibold">Autentikasi Aman</h6>
+                                <p class="text-muted small mb-0">
+                                    Login dengan bcrypt, CSRF protection, dan session management yang ketat.
+                                </p>
                             </div>
                         </div>
                         
                         <div class="col-sm-4">
-                            <div class="border rounded p-3 text-center bg-light h-100 d-flex flex-column justify-content-between">
-                                <div>
-                                    <i class="bi bi-person-circle text-purple fs-2 mb-2"></i>
-                                    <h6 class="fw-semibold">Profil Pengguna</h6>
-                                    <p class="text-muted small">Rute: <code>/profile</code></p>
-                                </div>
-                                <a href="<?= Router::url('profile'); ?>" class="btn btn-purple btn-sm w-100">
-                                    Buka Halaman <i class="bi bi-arrow-right-short ms-1"></i>
-                                </a>
+                            <div class="border rounded p-3 text-center bg-light h-100">
+                                <i class="bi bi-bezier2 text-purple fs-2 mb-2"></i>
+                                <h6 class="fw-semibold">Custom Router</h6>
+                                <p class="text-muted small mb-0">
+                                    Sistem routing Laravel-style tanpa framework, URL bersih tanpa .php.
+                                </p>
                             </div>
                         </div>
                         
                         <div class="col-sm-4">
-                            <div class="border rounded p-3 text-center bg-light h-100 d-flex flex-column justify-content-between">
-                                <div>
-                                    <i class="bi bi-info-circle text-purple fs-2 mb-2"></i>
-                                    <h6 class="fw-semibold">Tentang Kami</h6>
-                                    <p class="text-muted small">Rute: <code>/about</code></p>
-                                </div>
-                                <a href="<?= Router::url('about'); ?>" class="btn btn-purple btn-sm w-100">
-                                    Buka Halaman <i class="bi bi-arrow-right-short ms-1"></i>
-                                </a>
+                            <div class="border rounded p-3 text-center bg-light h-100">
+                                <i class="bi bi-palette text-purple fs-2 mb-2"></i>
+                                <h6 class="fw-semibold">UI Modern</h6>
+                                <p class="text-muted small mb-0">
+                                    Desain responsif Bootstrap 5 dengan tema ungu-putih dan font Poppins.
+                                </p>
                             </div>
                         </div>
                     </div>
