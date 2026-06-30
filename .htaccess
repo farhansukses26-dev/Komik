@@ -1,0 +1,52 @@
+# =========================================================================
+# NIZALIST - Apache Configuration & Security (.htaccess)
+# =========================================================================
+
+# 1. PENGATURAN KEAMANAN DIREKTORI
+# Mencegah listing folder (directory browsing) jika index.php tidak ada
+Options -Indexes
+
+# Mencegah manipulasi symlinks secara tidak sah
+Options -FollowSymLinks
+
+# 2. BLOKIR AKSES LANGSUNG KE FILE & FOLDER SENSITIF
+# Mencegah akses ke file .env, file konfigurasi, database backup, git, dll.
+<FilesMatch "^\.env|config\.php|routes\.php|\.(json|xml|yml|yaml|log|sql|git|sh|md)$">
+    <IfModule authz_core_module>
+        Require all denied
+    </IfModule>
+    <IfModule !authz_core_module>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Mencegah akses langsung ke file php di dalam folder frontend, backend, atau controllers
+# Pengguna harus mengakses halaman melalui router (index.php)
+RewriteEngine On
+RewriteRule ^(frontend|controllers|backend)/.*\.php$ - [F,L]
+
+# 3. SETTING SECURITY HEADERS (JIKA DIDUKUNG SERVER)
+<IfModule mod_headers.c>
+    # Mencegah MIME-type sniffing
+    Header set X-Content-Type-Options "nosniff"
+    # Mencegah website di-embed di iframe situs lain (Clickjacking)
+    Header set X-Frame-Options "SAMEORIGIN"
+    # Mengaktifkan filter XSS di browser lawas
+    Header set X-XSS-Protection "1; mode=block"
+    # Mengontrol informasi referrer yang dikirim
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# 4. SISTEM REWRITE URL (ROUTING SEPERTI LARAVEL)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Biarkan file dan folder fisik (seperti assets, css, js, gambar) diakses secara langsung
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    
+    # Arahkan semua request URL lainnya ke index.php sebagai Front Controller
+    # Parameter 'route' akan menangkap path url (misal: /dashboard)
+    RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]
+</IfModule>
